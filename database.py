@@ -1,10 +1,15 @@
+import os
+
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from models import Base
 
-# 1. Create an Engine; pointing at a local SQLite file
+# Overridable via DATABASE_URL (e.g. tests); defaults to the local SQLite file
+DATABASE_URL = os.environ.get("DATABASE_URL", "sqlite:///tasks.db")
+
+# 1. Create an Engine
 engine = create_engine(
-    "sqlite:///tasks.db",
+    DATABASE_URL,
     echo=False,
     future=True,          # opt-in to SQLAlchemy 2.0 style
 )
