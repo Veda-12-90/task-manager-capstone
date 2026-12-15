@@ -96,7 +96,7 @@ python app.py
 1. Navigate to **[http://127.0.0.1:5000/](http://127.0.0.1:5000/)** in your browser.
 2. Add a new task via the **Task Title** field, set an optional **Deadline**, then click **+**.
 3. Toggle a task’s completion with the checkbox.
-4. Edit a task’s **title** or **deadline** with the **✏️ Edit** button (opens a modal).
+4. Edit a task’s **title** or **deadline** with the **✏️ Edit** button (opens an inline edit panel).
 5. Remove a task with the **🗑️ Delete** button.
 
 ## API Endpoints
