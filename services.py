@@ -32,6 +32,12 @@ def validate_title(title: str) -> str:
     return title
 
 
+def validate_completed(completed):
+    if not isinstance(completed, bool):
+        raise ValidationError("Completed must be true or false.")
+    return completed
+
+
 class TaskService:
     """Business logic layer for task operations."""
 
@@ -54,6 +60,7 @@ class TaskService:
 
     def create_task(self, title: str, deadline: date = None, completed: bool = False):
         title = validate_title(title)
+        completed = validate_completed(completed)
 
         session = SessionLocal()
         try:
@@ -79,7 +86,7 @@ class TaskService:
                 task.deadline = deadline
 
             if completed is not None:
-                task.completed = completed
+                task.completed = validate_completed(completed)
 
             session.commit()
             return task

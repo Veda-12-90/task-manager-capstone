@@ -5,7 +5,7 @@ Defines RESTful API endpoints for managing tasks using Flask Blueprint.
 Each route delegates to TaskService for business logic and handles HTTP errors.
 """
 
-from flask import Blueprint, jsonify, request, abort
+from flask import Blueprint, jsonify, request
 from database import init_db
 from services import TaskService, TaskNotFoundError, ValidationError
 from datetime import datetime
@@ -20,16 +20,19 @@ bp = Blueprint("routes", __name__)
 service = TaskService()
 
 # Helper function for formatting date value
-def format_date(input_string):
-    if input_string:
-        try:
-            input_string = datetime.strptime(input_string, "%Y-%m-%d").date()
-        except ValueError:
-            abort(400, "Invalid date format for deadline; expected YYYY-MM-DD")
-    else:
-        input_string = None
-    
-    return input_string
+def format_date(value):
+    if value is None or value == "":
+        return None
+    if not isinstance(value, str):
+        raise ValidationError("Deadline must be a string in YYYY-MM-DD format.")
+    try:
+        return datetime.strptime(value, "%Y-%m-%d").date()
+    except ValueError:
+        raise ValidationError("Invalid date format for deadline; expected YYYY-MM-DD")
+
+
+def not_found():
+    return jsonify({"error": "Task not found."}), 404
 
 @bp.route("/tasks", methods=["GET"])
 def list_tasks():
@@ -64,8 +67,7 @@ def get_task(task_id):
     try:
         task = service.get_task(task_id)
     except TaskNotFoundError:
-        # Abort with 404 if service indicates missing task
-        abort(404)
+        return not_found()
     return jsonify(task.to_dict())
 
 @bp.route("/tasks", methods=["POST"])
@@ -106,7 +108,7 @@ def update_task(task_id):
                 update_deadline="deadline" in data,
              )
     except TaskNotFoundError:
-        abort(404)
+        return not_found()
     except ValidationError as error:
         return jsonify({"error": str(error)}), 400
 
@@ -131,7 +133,7 @@ def delete_task(task_id):
     try:
         service.delete_task(task_id)
     except TaskNotFoundError:
-        abort(404)
+        return not_found()
 
     # No content in response body
     return "", 204
